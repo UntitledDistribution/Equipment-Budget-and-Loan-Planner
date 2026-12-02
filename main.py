@@ -270,7 +270,7 @@ def loanReturnMenu():
 
         print("\nEquipment Condition:", csvRow[1])
         print("Equipment Stock:", csvRow[2])
-        print("Loan Period:", csvRow[4])
+        print("Loan Period:", str(csvRow[4]), "days") # Outputs all data as string
         print("Total Cost:", (csvRow[5] * borrow)) # Show User total cost.
         
         print("\n Do you want to continue?")
@@ -370,8 +370,8 @@ def visualSummary():
 
     plt.title("Summary of " + csvRow[0] + "s")
 
-    labels = ["Available Stock", "Loaned"]
-    data = [csvRow[2], csvRow[3]]
+    labels = ["Available Stock", "Loaned", "Loan Period"]
+    data = [csvRow[2], csvRow[3], csvRow[4]]
 
     plt.bar(labels, data) # Plot labels + data
 
