@@ -1,0 +1,291 @@
+// Welcome to the pseudocode monstrocity made from a mixture of:
+// - JavaScript
+// - Python
+// - C#
+// with my most logical command names.
+
+INCLUDE PANDAS
+INCLUDE MATPLOTLIB
+
+df = PANDAS.READ("product_details.csv")
+
+
+// PANDAS FUNCTIONS
+
+FUNCTION readPandas(row)
+{
+    rowData = df.LOCATE[row & COLUMNS]
+    RETURN rowData
+}
+
+FUNCTION writePandas(row & data)
+{
+    df.LOCATE[row & columns] = data
+
+    df.SAVE("product_details.csv")
+}
+
+// #################
+// SHARED FUNCTIONS
+// #################
+
+FUNCTION windowTitle(screenTitle)
+{
+    OUTPUT(BLUE & "==========================================")
+    OUTPUT(CENTER & "QL Ltd.")
+    OUTPUT(BLUE & "==========================================")
+
+    OUTPUT(WHITE & "||||||||||||||||||||||||||||||||||||||||||")
+
+    OUTPUT(BLUE & "==========================================")
+
+    OUTPUT(None & None) // Outputs a double new line
+}
+
+FUNCTION getCharSelection(returnFunction & message & type=int)
+{
+    OUTPUT("------------------------------------------")
+    OUTPUT(message)
+    choice = COLLECT(CHARACTER) // COLLECTS INPUTTED CHARACTER
+    OUTPUT("------------------------------------------") // Barrier
+
+    ATTEMPT
+    {
+        choice = type(choice)
+    }
+    CATCH EXCEPT
+    {
+        OUTPUT("Invalid data inputted. Please try again.")
+    }
+
+    RETURN choice
+}
+
+FUNCTION getStringSelection(returnFunction & type=str)
+{
+    OUTPUT("------------------------------------------")
+    choice = COLLECT(INPUT) // COLLECTS USER INPUT
+    OUTPUT("------------------------------------------") // Barrier
+
+    ATTEMPT
+    {
+        choice = type(choice)
+    }
+    CATCH EXCEPT
+    {
+        OUTPUT("Invalid data inputted. Please try again.")
+    }
+
+    RETURN choice
+}
+
+FUNCTION productSelection(returnFunction)
+{
+    OUTPUT("1.  Laptops      |   4.  Raspberry Pi Kits")
+    OUTPUT("2.  Cameras      |   5.  Networking Kits")
+    OUTPUT("3.  Microphones  |   6.  VR Headsets")
+
+    productChoice = getCharSelection(returnFunction & "Enter Choice [1-6]: ____")
+
+    ATTEMPT:
+        productChoice = int(productChoice)
+    CATCH EXCEPT:
+        OUTPUT("Invalid data inputted. Please try again.")
+
+    productChoice -= 1 // Index starts at zero.
+
+    NOTIF productChoice >= 0 AND productChoice <= 6
+    {
+         // Input Validation Check
+         OUTPUT("The option does not exist. Please try again.")
+    }
+
+    RETURN productChoice # Passes all data back in list format. (0-6)
+}
+
+FUNCTION mainMenu()
+{
+    CLEAR()
+
+    windowTitle("Main Menu")
+    OUTPUT("1. View Equipment")
+    OUTPUT("2. Loan / Return Equipment")
+    OUTPUT("3. Display Visual Summary")
+    OUTPUT("4. Exit Application")
+
+    choice = getCharSelection(mainMenu & "Enter Choice [1-4]: ____")
+
+    IF choice == 1
+    {
+        equipmentMenu()
+    }
+
+    ELSE
+    {
+        IF choice == 2
+        {
+            loanReturnMenu()
+        }
+
+        ELSE
+        {
+            IF choice == 3
+            {
+                visualSummary()
+            }
+
+            ELSE
+            {
+                IF choice == 4
+                {
+                    OUTPUT("Goodbye!")
+                    QUIT()
+                }
+
+                ELSE
+                {
+                    OUTPUT("Option does not exist. Please try again")
+                }
+            }
+        }
+    }
+
+}
+
+FUNCTION equipmentMenu()
+{
+    CLEAR()
+    windowTitle("Equipment Menu")
+
+    rowID = productSelection(equipmentMenu)
+
+    csvRow = readPandas(rowID)
+
+    OUTPUT("SELECTED:" & csvRow[0]) // Product | Index 0
+    OUTPUT("Condition:" & csvRow[1]) // Condition | Index 1
+    OUTPUT("Remaining Stock:" & csvRow[2]) // Stock | Index 2
+    OUTPUT("Price: £" & str(csvRow[5])) // Price | Index 5
+
+    PAUSE() // Pauses execution till user presses any key.
+    mainMenu()
+}
+
+FUNCTION loanReturnMenu()
+{
+    CLEAR()
+    windowTitle("Loan / Equipment")
+
+    rowID = productSelection(loanReturnMenu)
+
+    csvRow = readPandas(rowID)
+
+    OUTPUT("SELECTED:" & csvRow[0]) // Product
+
+    LRMChoice = getStringSelection(loanReturnMenu & "Enter Choice [LOAN / RETURN / MENU]: " & str)
+    LRMChoice = LRMChoice.LOWERCASE()
+
+    IF choice == "loan"
+    {
+        // ###########
+        // LOAN CHOICE
+        // ###########
+
+        OUTPUT("How many items are you borrowing?")
+
+        borrow = getStringSelection(loanReturnMenu & "Enter Number: " & int)
+
+        OUTPUT(None & "Equipment Condition:" & csvRow[1])
+        OUTPUT("Equipment Stock:" & csvRow[2])
+        OUTPUT("Loan Period:" & str(csvRow[4]) & "days")
+        OUTPUT("Total Cost:" & (csvRow[5] * borrow))
+
+        OUTPUT(None & "Do you want to continue?")
+        choice = getCharSelection(loanReturnMenu & "Enter Choice [Y / N]" & str)
+        choice.LOWERCASE() // Turns user input lowercase
+
+
+        IF choice == "y"
+        {
+            // Stock validation logic
+            newStock = csvRow[2] - borrow   // Stock  | Index 2
+            newLoan = csvRow[3] - borrow    // Loaned | Index 3
+
+            IF newStock < 0
+            {
+                OUTPUT("Your request could not be met because of insufficient stock.")
+            }
+            ELSE
+            {
+                writePandas(
+                    row = rowID &
+                    data = [csvRow[0] & csvRow[1] & newStock & newLoan & csvRow[4] & csvRow[5]]
+                )
+
+                OUTPUT(GREEN & "Records Updated")
+            }
+        }
+    }
+    ELSE
+    {
+        IF LRMChoice == "return"
+        {
+            OUTPUT(None & "How many items are you returning?")
+            returning = getStringSelection(loanReturnMenu & "Enter Number: " & int)
+
+            // Stock Validation Logic 
+            newStock = csvRow[2] + returning    # Stock | Index 2
+            newLoan = csvRow[3] - returning     # Loaned | Index 3
+
+            // Loaned can't go below 0. Reject if loaned goes below 0.
+
+            IF newLoan < 0
+            {
+                OUTPUT("Your request could not be met because of insufficient stock.")
+            }
+            ELSE
+            {
+                writePandas(
+                    row = rowID & 
+                    data = [csvRow[0] & csvRow[1] & newStock & newLoan & csvRow[4] & csvRow[5]]
+                )
+
+                OUTPUT(GREEN & "Records Updated")
+            }
+        }
+
+        ELSE
+        {
+            IF LRMChoice == "menu"
+            {
+                mainMenu()
+            }
+            ELSE
+            {
+                OUTPUT("Option does not exist. Please try again")
+            }
+        }
+    }
+}
+
+FUNCTION visualSummary()
+{
+    CLEAR()
+    windowTitle("Visual Summary Menu")
+
+    rowID = productSelection(visualSummary)
+
+    MATPLOTLIB.TITLE("Summary of" & csvRow[0] & "s")
+
+    labels = ["Available Stock" & "Loaned" & "Loan Period"]
+    data = [csvRow[2] & csvRow[3] & csvRow[4]]
+
+    MATPLOTLIB.BAR(labels, data) // Plot labels + data.
+
+    MATPLOTLIB.SHOW()
+
+    PAUSE() // Wait for user to make interaction
+    mainMenu()
+}
+
+// Script Execution starts here!!!
+mainMenu()
