@@ -160,12 +160,14 @@ def productSelection(returnFunction):
     try:
         productChoice = int(productChoice)
     except:
-        dialogs.invalidData(returnFunction)
+        dialogs.invalidData(returnFunction) #Redundant
 
-    productChoice -= 1 # Index starts at 0 when its a list or Pandas. so I have to shift the user's input slightly. 
+    #Used to error here with "out of range" because aligning the number to get to index start position happened here. Moved to after IF statement.
 
     if not (productChoice >= 0 and productChoice <= 6): # Input Validation Check
         dialogs.noExist(returnFunction)
+
+    productChoice -= 1 # Index starts at 0 when its a list or Pandas. so I have to shift the user's input slightly. 
 
 
     return productChoice # Passes all data back in list format. (0-6)
@@ -208,7 +210,7 @@ def mainMenu():
         print("Goodbye!")
         exit()
     else:
-        dialogs.invalidData(productSelection)
+        dialogs.invalidData(mainMenu) # Error fix: invalidData function used to have the parameter: productSelection. Updated to be mainMenu
 
 
 # Equipment Menu
